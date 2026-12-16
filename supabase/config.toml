@@ -1,0 +1,13 @@
+# Edge function settings. share-save authenticates itself (JWT or personal save key),
+# so the gateway JWT check is off for it only. Every other function requires a signed-in user.
+[functions.share-save]
+verify_jwt = false
+
+[functions.extract-product]
+verify_jwt = true
+[functions.exchange-rates]
+verify_jwt = true
+[functions.save-key]
+verify_jwt = true
+[functions.delete-account]
+verify_jwt = true
