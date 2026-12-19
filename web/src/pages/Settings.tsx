@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Download, Smartphone, Apple, Monitor, KeyRound } from 'lucide-react';
+import { ArrowLeft, Copy, Download, Smartphone, Apple, Monitor, KeyRound, Plus } from 'lucide-react';
 import { useBudgets, useCollections, useProducts, useProfile, useUpdateProfile, useInvalidate } from '../lib/data';
 import { api } from '../lib/api';
 import type { Currency, ThemePref } from '../lib/types';
@@ -29,6 +29,7 @@ export default function Settings() {
   if (!p) return <div className="p-6"><div className="skeleton h-80 rounded-3xl" /></div>;
   const overall = budgets.find((b) => !b.collection_id);
   const set = (patch: Parameters<typeof upd.mutate>[0], msg = 'Saved') => upd.mutate(patch, { onSuccess: () => toast({ kind: 'ok', text: msg }), onError: (e) => toast({ kind: 'err', text: e.message }) });
+  const shortcutUrl = (import.meta.env.VITE_SHORTCUT_URL || '').trim();
   const saveUrl = api.functionsUrl ? `${api.functionsUrl}/share-save` : 'https://<your-project>.supabase.co/functions/v1/share-save';
 
   return (
@@ -54,7 +55,17 @@ export default function Settings() {
       <Section id="share" title="Share to BUYWISE">
         <div className="px-4 py-4 flex gap-3"><Smartphone size={20} className="shrink-0 mt-0.5" /><div><div className="font-medium">Android</div><p className="text-[14px] text-sub mt-1">Install BUYWISE (browser menu → <i>Install app</i> or <i>Add to Home screen</i>). BUYWISE then appears in the Share menu of Chrome and shopping apps, and shared links save straight to your {cols.find((c) => c.id === p.default_collection_id)?.title || 'Inbox'}.</p></div></div>
         <div className="px-4 py-4 flex gap-3"><Apple size={20} className="shrink-0 mt-0.5" /><div className="min-w-0 flex-1"><div className="font-medium">iPhone & iPad — via Shortcuts</div>
-          <p className="text-[14px] text-sub mt-1">iOS doesn’t let web apps join the Share Sheet, but a Shortcut can. Set it up once:</p>
+          <p className="text-[14px] text-sub mt-1">iOS doesn’t let web apps join the Share Sheet, but a free Shortcut can. It then shows up in your Share list as <b>Save to BUYWISE</b>.</p>
+          {shortcutUrl && (
+            <ol className="text-[14px] mt-3 space-y-2 list-decimal pl-5">
+              <li>Tap <b>Create save key</b> below, then the copy button.</li>
+              <li>Tap <b>Add the Shortcut</b>, then <b>Add Shortcut</b> in the Shortcuts app. When it asks for your key, paste it.</li>
+              <li>In Safari or any shopping app, tap Share → <b>Save to BUYWISE</b>.</li>
+            </ol>
+          )}
+          {shortcutUrl && <a href={shortcutUrl} className="btn-dark mt-3 inline-flex" rel="noopener"><Plus size={17} /> Add the Shortcut</a>}
+          <details className="mt-3" open={!shortcutUrl}>
+            <summary className="text-[14px] font-medium cursor-pointer">{shortcutUrl ? 'Prefer to build it yourself?' : 'Set it up once:'}</summary>
           <ol className="text-[14px] mt-3 space-y-2 list-decimal pl-5">
             <li>Create your personal save key below and copy it.</li>
             <li>In the <b>Shortcuts</b> app, make a new shortcut named <b>Save to BUYWISE</b>. In its settings, turn on <b>Show in Share Sheet</b> and set it to receive <b>URLs</b> and <b>Text</b>.</li>
@@ -62,6 +73,7 @@ export default function Settings() {
             <li>Add <b>Get Dictionary Value</b> for key <b>message</b>, then <b>Show Notification</b> with that value.</li>
           </ol>
           <p className="text-[13px] text-sub mt-3">Then in Safari or any shopping app, tap Share → <b>Save to BUYWISE</b>. You’ll see “Saved to BUYWISE ✓” or “Already in your wishlist” and stay where you are.</p>
+          </details>
           <div className="mt-4">
             {key ? (
               <div className="bg-muted rounded-2xl p-3"><div className="text-[12px] text-sub mb-1">Your save key — shown once. Keep it private.</div>
