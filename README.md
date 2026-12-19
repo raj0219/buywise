@@ -98,3 +98,5 @@ CLI alternative: `cd web && npm run build && npx wrangler pages deploy dist --pr
 
 ## VS Code
 Open the repo root. Accept the recommended extensions (Deno for `supabase/functions`, Tailwind IntelliSense). Run the web app with `cd web && npm install && npm run dev`. Install Deno to type-check functions locally: `deno check supabase/functions/*/index.ts`.
+
+
